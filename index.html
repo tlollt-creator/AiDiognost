@@ -21,7 +21,6 @@
         .font-mono-tech {
             font-family: 'JetBrains Mono', monospace;
         }
-        /* Сетка инженерного чертежа с двойным шагом (миллиметровка) */
         .blueprint-grid {
             background-color: #080d1a;
             background-image: 
@@ -31,7 +30,6 @@
                 linear-gradient(to bottom, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
             background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
         }
-        /* Стилизация скроллбара */
         ::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -43,10 +41,6 @@
             background: #1e293b;
             border-radius: 999px;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #334155;
-        }
-        /* Анимация пульсации индикатора */
         @keyframes pulse-amber {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.45; transform: scale(0.92); }
@@ -54,16 +48,14 @@
         .animate-pulse-amber {
             animation: pulse-amber 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
-        /* Неоновое свечение активных элементов */
         .glow-amber {
             box-shadow: 0 0 24px -4px rgba(245, 158, 11, 0.35);
         }
         .glass-panel {
-            background: rgba(13, 19, 34, 0.78);
+            background: rgba(13, 19, 34, 0.85);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
         }
-        /* Защита интерфейса от случайного выделения текста (кроме сообщений чата) */
         .no-select {
             user-select: none;
             -webkit-user-select: none;
@@ -72,19 +64,12 @@
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-amber-500/30 selection:text-amber-200 no-select">
 
-    <!-- ===================================================================== -->
-    <!-- ЭКРАН ЗАЩИТЫ ДОСТУПА (TELEGRAM AUTH GUARD)                            -->
-    <!-- ===================================================================== -->
+    <!-- ЭКРАН ЗАЩИТЫ ДОСТУПА (TELEGRAM AUTH GUARD) -->
     <div id="security-lock-screen" class="hidden fixed inset-0 z-50 bg-[#050811]/95 backdrop-blur-xl flex items-center justify-center p-6 text-center">
         <div class="max-w-md w-full glass-panel border border-rose-500/30 rounded-3xl p-8 shadow-2xl">
-            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                </svg>
-            </div>
             <h2 class="text-lg font-extrabold text-white mb-2">Доступ ограничен системой защиты</h2>
             <p class="text-xs text-slate-400 leading-relaxed mb-6">
-                Это приложение защищено от прямого запуска в браузере и несанкционированного парсинга. Пожалуйста, откройте <strong class="text-slate-200">AutoElectro AI</strong> через официального Telegram-бота.
+                Откройте <strong class="text-slate-200">AutoElectro AI</strong> через официального Telegram-бота.
             </p>
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono-tech text-slate-400">
                 <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -93,115 +78,88 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ ИНСТРУМЕНТОВ (DIAGNOSTIC HUD HEADER)                   -->
-    <!-- ===================================================================== -->
-    <header class="glass-panel border-b border-slate-800/90 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
-        <div class="flex items-center gap-3.5">
-            <!-- Логотип с градиентом и обводкой -->
-            <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/25 to-orange-600/10 border border-amber-400/40 flex items-center justify-center text-amber-400 shadow-inner">
-                <svg class="w-5 h-5 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ С ОТСТУПОМ ПОД СИСТЕМНЫЕ КНОПКИ TELEGRAM -->
+    <header class="glass-panel border-b border-slate-800/90 pt-14 pb-3 px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500/25 to-orange-600/10 border border-amber-400/40 flex items-center justify-center text-amber-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                 </svg>
                 <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950"></span>
             </div>
             <div>
-                <div class="flex items-center gap-2.5">
-                    <h1 class="font-extrabold text-base sm:text-lg text-white tracking-tight">
-                        AutoElectro <span class="bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">AI</span>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-extrabold text-base text-white tracking-tight">
+                        AutoElectro <span class="text-amber-400">AI</span>
                     </h1>
-                    <span class="text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/30 tracking-wider">
-                        TG MINI APP
-                    </span>
-                    <span id="security-badge" title="Активна защита сессии и анти-спам фильтр" class="text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                        <span>🛡️ PROTECTED</span>
+                    <span class="text-[10px] font-mono-tech font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                        v2.5 ONLINE
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 hidden sm:block">Визуальный анализ электросхем, распиновок ЭБУ и монтажных блоков</p>
+                <p class="text-[11px] text-slate-400">Визуальный анализ электросхем и распиновок</p>
             </div>
         </div>
 
-        <!-- Правая группа кнопок -->
         <div class="flex items-center gap-2">
-            <!-- Счётчик оставшихся запросов за сутки (Rate Limit) -->
-            <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-mono-tech text-slate-400">
+            <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-mono-tech text-slate-400">
                 <span>Квота:</span>
                 <span id="quota-counter" class="text-amber-400 font-bold">25/25</span>
             </div>
 
-            <!-- Кнопка отправки результата обратно в чат Telegram-бота (появляется после анализа) -->
             <button id="btn-send-to-tg" class="hidden px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-semibold transition-all flex items-center gap-1.5">
                 <span>✈️ В чат бота</span>
             </button>
 
-            <button id="btn-load-demo" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/80 hover:border-cyan-500/40 text-xs font-medium transition-all flex items-center gap-2 shadow-sm">
+            <button id="btn-load-demo" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition-all flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
                 <span>Демо-схема</span>
             </button>
 
-            <label for="file-input" class="cursor-pointer px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-2 glow-amber active:scale-[0.98]">
-                <svg class="w-4 h-4 stroke-[2.2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                </svg>
-                <span>Фото / Схема</span>
+            <label for="file-input" class="cursor-pointer px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 glow-amber">
+                <span>📸 Фото / Схема</span>
             </label>
             <input type="file" id="file-input" accept="image/*" class="hidden">
         </div>
     </header>
 
-    <!-- ===================================================================== -->
-    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ (ХОЛСТ + ПАНЕЛЬ ИНСПЕКТОРА И ЧАТА)           -->
-    <!-- ===================================================================== -->
-    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
-
-        <!-- ЛЕВАЯ ПАНЕЛЬ: ИНТЕРАКТИВНЫЙ ХОЛСТ С ИНСТРУМЕНТОМ ВЫДЕЛЕНИЯ -->
-        <section class="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800/90 min-h-[340px] lg:min-h-[calc(100vh-65px)] relative">
-            <!-- Подсказка над холстом -->
-            <div class="px-4 py-2 bg-slate-900/70 border-b border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
+    <main class="flex-1 flex flex-col lg:flex-row">
+        <!-- ЛЕВАЯ ПАНЕЛЬ: ХОЛСТ -->
+        <section class="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800/90 min-h-[300px]">
+            <div class="px-4 py-2 bg-slate-900/80 border-b border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse-amber"></span>
-                    <span id="canvas-hint">Загрузите фото разъёма, схему или откройте демо-схему</span>
+                    <span id="canvas-hint">Нажмите «Демо-схема» или загрузите фото разъёма / схемы</span>
                 </div>
-                <span class="font-mono-tech text-slate-500 hidden sm:inline">SNIP-TOOL v2.4</span>
+                <span class="font-mono-tech text-slate-500">SNIP-TOOL</span>
             </div>
 
-            <!-- Зона отображения схемы / пустое состояние -->
-            <div id="drop-zone" class="flex-1 blueprint-grid flex items-center justify-center p-4 relative overflow-auto">
-                <!-- Пустой экран до загрузки -->
-                <div id="empty-state" class="max-w-sm w-full glass-panel border border-dashed border-slate-700/90 rounded-3xl p-6 text-center shadow-2xl">
-                    <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                    </div>
-                    <h2 class="text-sm font-bold text-white mb-1.5">Загрузите электросхему или фото</h2>
+            <div id="drop-zone" class="flex-1 blueprint-grid flex items-center justify-center p-4 relative overflow-auto min-h-[260px]">
+                <div id="empty-state" class="max-w-sm w-full glass-panel border border-dashed border-slate-700 rounded-3xl p-6 text-center shadow-2xl">
+                    <h2 class="text-sm font-bold text-white mb-2">Загрузите электросхему или фото</h2>
                     <p class="text-xs text-slate-400 leading-relaxed mb-4">
-                        Сфотографируйте блок предохранителей, разъём ЭБУ или загрузите схему — затем обведите нужный элемент пальцем или мышкой.
+                        Выберите фото блока предохранителей, разъёма или нажмите кнопку ниже, чтобы открыть готовую схему.
                     </p>
                     <div class="flex flex-wrap justify-center gap-2">
                         <label for="file-input" class="cursor-pointer px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
-                            Выбрать файл
+                            Выбрать фото
                         </label>
-                        <button type="button" onclick="loadDemoSchematic()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-semibold text-xs transition">
+                        <button type="button" id="btn-empty-demo" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-semibold text-xs transition">
                             Открыть демо-схему
                         </button>
                     </div>
                 </div>
 
-                <!-- Контейнер с картинкой и прозрачным Canvas для рамки выделения -->
-                <div id="canvas-wrapper" class="hidden relative inline-block max-w-full shadow-2xl rounded-xl overflow-hidden border border-slate-700/80">
-                    <img id="source-image" alt="Электросхема" class="block max-h-[58vh] lg:max-h-[75vh] w-auto max-w-full select-none pointer-events-none" />
+                <div id="canvas-wrapper" class="hidden relative inline-block max-w-full shadow-2xl rounded-xl overflow-hidden border border-slate-700">
+                    <img id="source-image" alt="Электросхема" class="block max-h-[55vh] lg:max-h-[72vh] w-auto max-w-full select-none pointer-events-none" />
                     <canvas id="selection-canvas" class="absolute inset-0 w-full h-full cursor-crosshair touch-none"></canvas>
                 </div>
             </div>
         </section>
 
-        <!-- ПРАВАЯ ПАНЕЛЬ: ИНСПЕКТОР ВЫДЕЛЕННОГО УЗЛА И ДИАГНОСТИЧЕСКИЙ ЧАТ -->
-        <aside class="w-full lg:w-[420px] xl:w-[460px] glass-panel flex flex-col lg:h-[calc(100vh-65px)]">
-            
-            <!-- Карточка выделенного элемента («Ножницы») + API-ключ -->
-            <div class="p-3.5 border-b border-slate-800/90 space-y-3">
+        <!-- ПРАВАЯ ПАНЕЛЬ: ИНСПЕКТОР И ЧАТ -->
+        <aside class="w-full lg:w-[430px] glass-panel flex flex-col">
+            <div class="p-3.5 border-b border-slate-800/90 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-mono-tech uppercase tracking-wider text-slate-400 font-bold">Выделенный узел</span>
                     <div class="flex items-center gap-2">
@@ -210,24 +168,21 @@
                     </div>
                 </div>
 
-                <!-- Превью вырезанной области -->
                 <div class="h-20 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-center overflow-hidden p-1.5">
                     <img id="cropped-preview" alt="Фрагмент" class="hidden max-h-full max-w-full object-contain rounded-lg" />
                     <span id="cropped-placeholder" class="text-[11px] text-slate-500 text-center px-3">
-                        Обведите любой контакт, реле или датчик на схеме слева для крупного анализа
+                        Обведите любой контакт, реле или датчик на схеме слева
                     </span>
                 </div>
 
-                <!-- Поле марки/модели авто и кнопка настройки API-ключа -->
                 <div class="flex gap-2">
-                    <input id="car-context" type="text" placeholder="Авто (напр. VW Polo 1.6 CFNA)" class="flex-1 bg-slate-900/90 border border-slate-700/80 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none" />
-                    <button type="button" id="btn-toggle-key" title="Указать API-ключ Gemini" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs text-amber-400 font-mono-tech">
+                    <input id="car-context" type="text" placeholder="Авто (напр. VW Polo 1.6 CFNA)" class="flex-1 bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none" />
+                    <button type="button" id="btn-toggle-key" title="Указать API-ключ Gemini" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-xs text-amber-400 font-mono-tech font-bold">
                         🔑 API
                     </button>
                 </div>
 
-                <!-- Скрытая панель ввода своего API-ключа Google AI Studio (для GitHub Pages) -->
-                <div id="api-key-box" class="hidden bg-slate-900/95 border border-amber-500/30 rounded-xl p-2.5 space-y-1.5">
+                <div id="api-key-box" class="hidden bg-slate-900 border border-amber-500/40 rounded-xl p-2.5 space-y-1.5">
                     <div class="text-[11px] text-slate-300 flex justify-between">
                         <span>Ключ Google Gemini API:</span>
                         <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-amber-400 underline">Получить бесплатно</a>
@@ -239,23 +194,21 @@
                 </div>
             </div>
 
-            <!-- Лента сообщений (ответы нейросети) -->
-            <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 min-h-[180px]">
-                <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-3 text-xs text-slate-300 leading-relaxed">
-                    <span class="font-bold text-amber-400">Готов к диагностике!</span> Загрузите фото разъёма или электросхему, выделите нужный элемент рамкой и выберите вопрос ниже.
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 min-h-[160px] max-h-[340px]">
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 text-xs text-slate-300 leading-relaxed">
+                    <span class="font-bold text-amber-400">Готов к работе!</span> Нажмите <strong>«Демо-схема»</strong> сверху, выделите реле или контакт рамкой и задайте вопрос. Для работы на GitHub укажите свой бесплатный ключ через кнопку <strong>🔑 API</strong>.
                 </div>
             </div>
 
-            <!-- Быстрые кнопки + Форма вопроса -->
-            <div class="p-3 border-t border-slate-800/90 bg-slate-950/60 space-y-2">
+            <div class="p-3 border-t border-slate-800/90 bg-slate-950/80 space-y-2">
                 <div class="flex gap-1.5 overflow-x-auto pb-1">
-                    <button type="button" onclick="setQuickPrompt('Дай полную распиновку этого разъёма/элемента: где плюс, масса и сигнал?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300 border border-slate-700">
+                    <button type="button" data-prompt="Дай полную распиновку этого разъёма/элемента: где плюс, масса и сигнал?" class="quick-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300 border border-slate-700">
                         🔌 Распиновка
                     </button>
-                    <button type="button" onclick="setQuickPrompt('Как пошагово прозвонить этот узел мультиметром и какие должны быть значения?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-amber-300 border border-slate-700">
+                    <button type="button" data-prompt="Как пошагово прозвонить этот узел мультиметром и какие должны быть значения?" class="quick-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-amber-300 border border-slate-700">
                         📟 Как прозвонить
                     </button>
-                    <button type="button" onclick="setQuickPrompt('Какие типовые неисправности (обрыв, КЗ, окисление) бывают в этой цепи?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300 border border-slate-700">
+                    <button type="button" data-prompt="Какие типовые неисправности (обрыв, КЗ, окисление) бывают в этой цепи?" class="quick-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300 border border-slate-700">
                         🛠️ Поиск КЗ / обрыва
                     </button>
                 </div>
@@ -270,96 +223,46 @@
         </aside>
     </main>
 
-    <!-- Всплывающее уведомление (Toast) -->
-    <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-amber-500/40 text-xs text-white shadow-2xl"></div>
+    <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-500/50 text-xs text-white shadow-2xl"></div>
 
-    <!-- ===================================================================== -->
-    <!-- JAVASCRIPT ЛОГИКА: TELEGRAM SDK + CANVAS + GEMINI MULTIMODAL API      -->
-    <!-- ===================================================================== -->
     <script>
-        // =====================================================================
-        // ИНИЦИАЛИЗАЦИЯ TELEGRAM MINI APP SDK И МОДУЛЯ БЕЗОПАСНОСТИ
-        // =====================================================================
         const SECURITY_CONFIG = {
-            STRICT_TELEGRAM_ONLY: false, // Поставьте true перед публикацией, чтобы открывалось ТОЛЬКО внутри Telegram
-            MAX_FILE_SIZE_MB: 12,        // Максимальный вес загружаемого фото/схемы
-            COOLDOWN_SECONDS: 4,         // Защита от спама: пауза между запросами к нейросети
-            DAILY_LIMIT: 25              // Суточный лимит запросов на одного пользователя
+            STRICT_TELEGRAM_ONLY: false,
+            MAX_FILE_SIZE_MB: 12,
+            COOLDOWN_SECONDS: 4,
+            DAILY_LIMIT: 25
         };
 
         const tg = window.Telegram?.WebApp;
         let lastAiAnswerText = '';
         let lastRequestTimestamp = 0;
 
-        // Проверка подлинности среды запуска (Telegram Auth Guard)
-        function verifyClientEnvironment() {
-            const isTelegramClient = Boolean(tg && tg.initData && tg.initData.length > 0);
-            const isPreviewSandbox = window.location.protocol === 'blob:' || window.location.protocol === 'file:' || window.location.hostname === 'localhost';
-
-            if (SECURITY_CONFIG.STRICT_TELEGRAM_ONLY && !isTelegramClient && !isPreviewSandbox) {
-                document.getElementById('security-lock-screen').classList.remove('hidden');
-                return false;
-            }
-            return true;
+        if (tg) {
+            try {
+                tg.ready();
+                tg.expand();
+                if (tg.setHeaderColor) tg.setHeaderColor('#050811');
+                if (tg.setBackgroundColor) tg.setBackgroundColor('#050811');
+            } catch (e) {}
         }
 
-        // Контроль суточного лимита запросов (защита от скликивания API)
         function getDailyUsageState() {
             const today = new Date().toISOString().slice(0, 10);
             try {
                 const raw = localStorage.getItem('ae_sec_quota');
                 const parsed = raw ? JSON.parse(raw) : null;
-                if (parsed && parsed.date === today) {
-                    return parsed;
-                }
+                if (parsed && parsed.date === today) return parsed;
             } catch (e) {}
             return { date: today, count: 0 };
-        }
-
-        function incrementDailyUsage() {
-            const state = getDailyUsageState();
-            state.count += 1;
-            try {
-                localStorage.setItem('ae_sec_quota', JSON.stringify(state));
-            } catch (e) {}
-            updateQuotaUI();
         }
 
         function updateQuotaUI() {
             const state = getDailyUsageState();
             const remaining = Math.max(0, SECURITY_CONFIG.DAILY_LIMIT - state.count);
             const counterEl = document.getElementById('quota-counter');
-            if (counterEl) {
-                counterEl.textContent = `${remaining}/${SECURITY_CONFIG.DAILY_LIMIT}`;
-                counterEl.className = remaining <= 3 ? 'text-rose-400 font-bold' : 'text-amber-400 font-bold';
-            }
+            if (counterEl) counterEl.textContent = `${remaining}/${SECURITY_CONFIG.DAILY_LIMIT}`;
         }
-
-        // Защита от случайного открытия DevTools / копирования разметки
-        document.addEventListener('contextmenu', (e) => {
-            if (!e.target.closest('#chat-messages') && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
-                e.preventDefault();
-            }
-        });
-
-        verifyClientEnvironment();
         updateQuotaUI();
-
-        if (tg) {
-            tg.ready();
-            tg.expand(); // Разворачиваем Mini App на всю высоту экрана в Telegram
-            if (tg.setHeaderColor) tg.setHeaderColor('#050811');
-            if (tg.setBackgroundColor) tg.setBackgroundColor('#050811');
-        }
-
-        function triggerHaptic(type = 'light') {
-            try {
-                if (tg?.HapticFeedback) {
-                    if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
-                    else tg.HapticFeedback.impactOccurred(type);
-                }
-            } catch (e) {}
-        }
 
         const fileInput = document.getElementById('file-input');
         const emptyState = document.getElementById('empty-state');
@@ -381,17 +284,13 @@
         const chatMessages = document.getElementById('chat-messages');
         const btnSubmit = document.getElementById('btn-submit');
 
-        // Состояние выделения рамкой
         let isDrawing = false;
         let startX = 0;
         let startY = 0;
-        let currentRect = null; // { x, y, w, h } в координатах canvas
+        let currentRect = null;
         let fullImageBase64 = null;
         let croppedImageBase64 = null;
 
-        /**
-         * Показывает аккуратное всплывающее сообщение вместо alert()
-         */
         function showToast(message) {
             const toast = document.getElementById('toast-box');
             toast.textContent = message;
@@ -399,125 +298,76 @@
             setTimeout(() => toast.classList.add('hidden'), 3200);
         }
 
-        /**
-         * Подставляет готовый вопрос в строку ввода
-         */
-        function setQuickPrompt(text) {
-            userQuestionInput.value = text;
-            userQuestionInput.focus();
-        }
+        document.querySelectorAll('.quick-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                userQuestionInput.value = btn.getAttribute('data-prompt');
+                userQuestionInput.focus();
+            });
+        });
 
-        /**
-         * Загружает изображение (из файла, буфера обмена или демо-схемы) на холст
-         */
         function loadImageToWorkspace(dataUrl) {
-            // Проверка формата Data URL (защита от подмены MIME-типа)
             if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
-                showToast('Ошибка безопасности: недопустимый формат изображения.');
+                showToast('Недопустимый формат изображения.');
                 return;
             }
-
             sourceImage.onload = () => {
                 emptyState.classList.add('hidden');
                 canvasWrapper.classList.remove('hidden');
-
-                // Синхронизируем внутреннее разрешение canvas с отображаемым размером картинки
                 syncCanvasSize();
                 clearSelection();
-
-                // Сохраняем полную картинку в base64 (без префикса data:image/...)
                 fullImageBase64 = getFullImageBase64();
-                canvasHint.textContent = 'Зажмите левую кнопку мыши (или палец) и обведите нужный элемент на схеме';
-                showToast('Схема загружена! Выделите нужный участок рамкой.');
+                canvasHint.textContent = 'Обведите нужный элемент рамкой (мышкой или пальцем)';
+                showToast('Схема загружена! Выделите нужный участок.');
             };
             sourceImage.src = dataUrl;
         }
 
-        /**
-         * Синхронизирует размеры canvas с размерами картинки на экране
-         */
         function syncCanvasSize() {
             const rect = sourceImage.getBoundingClientRect();
-            selectionCanvas.width = rect.width;
-            selectionCanvas.height = rect.height;
+            selectionCanvas.width = rect.width || 600;
+            selectionCanvas.height = rect.height || 360;
             drawSelectionOverlay();
         }
 
         window.addEventListener('resize', () => {
-            if (!canvasWrapper.classList.contains('hidden')) {
-                syncCanvasSize();
-            }
+            if (!canvasWrapper.classList.contains('hidden')) syncCanvasSize();
         });
 
-        /**
-         * Конвертирует исходное изображение в чистый base64 (JPEG)
-         */
         function getFullImageBase64() {
             const tempCanvas = document.createElement('canvas');
-            const maxDim = 1600; // Оптимизируем размер для быстрой отправки в API
-            let w = sourceImage.naturalWidth;
-            let h = sourceImage.naturalHeight;
-
+            const maxDim = 1600;
+            let w = sourceImage.naturalWidth || 920;
+            let h = sourceImage.naturalHeight || 560;
             if (w > maxDim || h > maxDim) {
-                if (w > h) {
-                    h = Math.round((h * maxDim) / w);
-                    w = maxDim;
-                } else {
-                    w = Math.round((w * maxDim) / h);
-                    h = maxDim;
-                }
+                if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
             }
-
             tempCanvas.width = w;
             tempCanvas.height = h;
-            const tCtx = tempCanvas.getContext('2d');
-            tCtx.drawImage(sourceImage, 0, 0, w, h);
+            tempCanvas.getContext('2d').drawImage(sourceImage, 0, 0, w, h);
             return tempCanvas.toDataURL('image/jpeg', 0.88).split(',')[1];
         }
 
-        /**
-         * Отрисовывает затемнение вокруг выделенной области и яркую рамку (как в Ножницах)
-         */
         function drawSelectionOverlay() {
             ctx.clearRect(0, 0, selectionCanvas.width, selectionCanvas.height);
             if (!currentRect || currentRect.w < 5 || currentRect.h < 5) return;
-
-            // Затемняем остальную часть схемы для фокуса
             ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
             ctx.fillRect(0, 0, selectionCanvas.width, selectionCanvas.height);
-
-            // Вырезаем «светлое окно» внутри выделения
             ctx.clearRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
-
-            // Рисуем янтарную пунктирную рамку
             ctx.strokeStyle = '#f59e0b';
             ctx.lineWidth = 2.5;
             ctx.setLineDash([6, 4]);
             ctx.strokeRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
             ctx.setLineDash([]);
-
-            // Угловые маркеры для красоты
-            ctx.fillStyle = '#fbbf24';
-            const cornerSize = 6;
-            ctx.fillRect(currentRect.x - 3, currentRect.y - 3, cornerSize, cornerSize);
-            ctx.fillRect(currentRect.x + currentRect.w - 3, currentRect.y - 3, cornerSize, cornerSize);
-            ctx.fillRect(currentRect.x - 3, currentRect.y + currentRect.h - 3, cornerSize, cornerSize);
-            ctx.fillRect(currentRect.x + currentRect.w - 3, currentRect.y + currentRect.h - 3, cornerSize, cornerSize);
         }
 
-        /**
-         * Вырезает выделенный фрагмент в высоком разрешении из оригинального изображения
-         */
         function cropSelectedArea() {
             if (!currentRect || currentRect.w < 10 || currentRect.h < 10) {
                 clearSelection();
                 return;
             }
-
-            // Вычисляем коэффициент масштабирования между экраном и реальным разрешением картинки
             const scaleX = sourceImage.naturalWidth / selectionCanvas.width;
             const scaleY = sourceImage.naturalHeight / selectionCanvas.height;
-
             const realX = Math.round(currentRect.x * scaleX);
             const realY = Math.round(currentRect.y * scaleY);
             const realW = Math.round(currentRect.w * scaleX);
@@ -526,18 +376,10 @@
             const cropCanvas = document.createElement('canvas');
             cropCanvas.width = realW;
             cropCanvas.height = realH;
-            const cropCtx = cropCanvas.getContext('2d');
-
-            cropCtx.drawImage(
-                sourceImage,
-                realX, realY, realW, realH,
-                0, 0, realW, realH
-            );
+            cropCanvas.getContext('2d').drawImage(sourceImage, realX, realY, realW, realH, 0, 0, realW, realH);
 
             const dataUrl = cropCanvas.toDataURL('image/png');
             croppedImageBase64 = dataUrl.split(',')[1];
-
-            // Показываем превью в правой панели
             croppedPreview.src = dataUrl;
             croppedPreview.classList.remove('hidden');
             croppedPlaceholder.classList.add('hidden');
@@ -545,9 +387,6 @@
             btnClearSelection.classList.remove('hidden');
         }
 
-        /**
-         * Сбрасывает выделенную область
-         */
         function clearSelection() {
             currentRect = null;
             croppedImageBase64 = null;
@@ -560,9 +399,6 @@
 
         btnClearSelection.addEventListener('click', clearSelection);
 
-        // =====================================================================
-        // ОБРАБОТЧИКИ МЫШИ И СЕНСОРНОГО ЭКРАНА ДЛЯ ВЫДЕЛЕНИЯ ОБЛАСТИ
-        // =====================================================================
         function getPointerPos(e) {
             const rect = selectionCanvas.getBoundingClientRect();
             const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -597,58 +433,31 @@
             if (!isDrawing) return;
             isDrawing = false;
             cropSelectedArea();
-            if (croppedImageBase64) {
-                triggerHaptic('medium');
-            }
         }
 
-        // Привязываем события мыши и тачскрина к холсту выделения
         selectionCanvas.addEventListener('mousedown', handleStart);
         selectionCanvas.addEventListener('mousemove', handleMove);
         window.addEventListener('mouseup', handleEnd);
-
         selectionCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); handleStart(e); }, { passive: false });
         selectionCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); handleMove(e); }, { passive: false });
         window.addEventListener('touchend', handleEnd);
 
-        // Загрузка файла с устройства или камеры телефона
         fileInput.addEventListener('change', (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
-            if (file.size > SECURITY_CONFIG.MAX_FILE_SIZE_MB * 1024 * 1024) {
-                showToast(`Файл слишком большой (макс. ${SECURITY_CONFIG.MAX_FILE_SIZE_MB} МБ).`);
-                return;
-            }
             const reader = new FileReader();
             reader.onload = (ev) => loadImageToWorkspace(ev.target.result);
             reader.readAsDataURL(file);
         });
 
-        // Вставка скриншота по Ctrl+V
-        window.addEventListener('paste', (e) => {
-            const items = e.clipboardData?.items || [];
-            for (const item of items) {
-                if (item.type.startsWith('image/')) {
-                    const file = item.getAsFile();
-                    const reader = new FileReader();
-                    reader.onload = (ev) => loadImageToWorkspace(ev.target.result);
-                    reader.readAsDataURL(file);
-                    break;
-                }
-            }
-        });
-
-        // Генератор встроенной демо-электросхемы цепи бензонасоса
         function loadDemoSchematic() {
             const c = document.createElement('canvas');
             c.width = 920;
             c.height = 560;
             const g = c.getContext('2d');
-
             g.fillStyle = '#f8fafc';
             g.fillRect(0, 0, c.width, c.height);
 
-            // Заголовок схемы
             g.fillStyle = '#0f172a';
             g.font = 'bold 20px monospace';
             g.fillText('СХЕМА ЦЕПИ ТОПЛИВНОГО НАСОСА (FUEL PUMP CIRCUIT)', 30, 42);
@@ -656,29 +465,20 @@
             g.fillStyle = '#475569';
             g.fillText('АКБ +12V (Клемма 30)  --->  Предохранитель F14 (15A)  --->  Реле K20  --->  Бензонасос M1', 30, 68);
 
-            // Шина +12V
             g.strokeStyle = '#dc2626';
             g.lineWidth = 4;
-            g.beginPath();
-            g.moveTo(60, 120);
-            g.lineTo(860, 120);
-            g.stroke();
+            g.beginPath(); g.moveTo(60, 120); g.lineTo(860, 120); g.stroke();
             g.fillStyle = '#dc2626';
             g.font = 'bold 15px monospace';
             g.fillText('+12V (BATT / KL.30)', 65, 110);
 
-            // Предохранитель F14
             g.strokeStyle = '#0f172a';
             g.lineWidth = 2.5;
             g.strokeRect(180, 160, 70, 36);
             g.fillStyle = '#0f172a';
             g.fillText('F14 15A', 186, 183);
-            g.beginPath();
-            g.moveTo(215, 120); g.lineTo(215, 160);
-            g.moveTo(215, 196); g.lineTo(215, 250);
-            g.stroke();
+            g.beginPath(); g.moveTo(215, 120); g.lineTo(215, 160); g.moveTo(215, 196); g.lineTo(215, 250); g.stroke();
 
-            // Блок Реле K20
             g.strokeStyle = '#1d4ed8';
             g.lineWidth = 3;
             g.strokeRect(160, 250, 240, 160);
@@ -692,12 +492,8 @@
             g.fillText('Pin 86: +12V Зажигание (KL.15)', 180, 366);
             g.fillText('Pin 85: Управление ЭБУ (-)', 180, 394);
 
-            // Провод к ЭБУ
             g.strokeStyle = '#059669';
-            g.beginPath();
-            g.moveTo(400, 388);
-            g.lineTo(580, 388);
-            g.stroke();
+            g.beginPath(); g.moveTo(400, 388); g.lineTo(580, 388); g.stroke();
             g.strokeRect(580, 340, 240, 95);
             g.fillStyle = '#059669';
             g.font = 'bold 16px monospace';
@@ -706,13 +502,8 @@
             g.fillStyle = '#0f172a';
             g.fillText('Разъём B / Pin 42 (GND PWM)', 595, 402);
 
-            // Бензонасос M1
             g.strokeStyle = '#0f172a';
-            g.beginPath();
-            g.moveTo(280, 410);
-            g.lineTo(280, 470);
-            g.lineTo(580, 470);
-            g.stroke();
+            g.beginPath(); g.moveTo(280, 410); g.lineTo(280, 470); g.lineTo(580, 470); g.stroke();
             g.strokeRect(580, 445, 240, 75);
             g.font = 'bold 16px monospace';
             g.fillText('БЕНЗОНАСОС M1', 625, 475);
@@ -723,53 +514,41 @@
         }
 
         document.getElementById('btn-load-demo').addEventListener('click', loadDemoSchematic);
+        document.getElementById('btn-empty-demo').addEventListener('click', loadDemoSchematic);
 
-        // Управление API-ключом для работы вне песочницы (на GitHub Pages)
         const apiKeyBox = document.getElementById('api-key-box');
         const customApiKeyInput = document.getElementById('custom-api-key');
-        try {
-            customApiKeyInput.value = localStorage.getItem('ae_gemini_key') || '';
-        } catch (e) {}
+        try { customApiKeyInput.value = localStorage.getItem('ae_gemini_key') || ''; } catch (e) {}
 
         document.getElementById('btn-toggle-key').addEventListener('click', () => {
             apiKeyBox.classList.toggle('hidden');
         });
         document.getElementById('btn-save-key').addEventListener('click', () => {
-            try {
-                localStorage.setItem('ae_gemini_key', customApiKeyInput.value.trim());
-            } catch (e) {}
+            try { localStorage.setItem('ae_gemini_key', customApiKeyInput.value.trim()); } catch (e) {}
             apiKeyBox.classList.add('hidden');
             showToast('API-ключ сохранён!');
         });
 
-        // Вызов Gemini API с экспоненциальной задержкой при повторах
         async function callGeminiWithRetry(payload) {
             const savedKey = customApiKeyInput.value.trim();
             const apiKey = savedKey || "";
             const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
 
             let delay = 1000;
-            for (let attempt = 0; attempt < 4; attempt++) {
+            for (let attempt = 0; attempt < 3; attempt++) {
                 const response = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                if (response.ok) {
-                    return await response.json();
-                }
-                if (response.status === 400 || response.status === 403) {
-                    throw new Error('INVALID_KEY');
-                }
+                if (response.ok) return await response.json();
+                if (response.status === 400 || response.status === 403) throw new Error('INVALID_KEY');
                 await new Promise((r) => setTimeout(r, delay));
                 delay *= 2;
             }
             throw new Error('API_UNAVAILABLE');
         }
 
-        /**
-         * Форматирует Markdown-ответ нейросети в аккуратный HTML
-         */
         function formatAiResponse(text) {
             return text
                 .replace(/&/g, '&amp;')
@@ -780,26 +559,14 @@
                 .replace(/\n/g, '<br>');
         }
 
-        /**
-         * Добавляет сообщение в чат
-         */
         function appendMessage(role, htmlContent, previewImgUrl = null) {
             const msgDiv = document.createElement('div');
             if (role === 'user') {
-                msgDiv.className = 'bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 text-xs text-slate-100 ml-6 select-text';
-                msgDiv.innerHTML = `
-                    <div class="font-bold text-amber-400 mb-1">Вы:</div>
-                    ${previewImgUrl ? `<img src="${previewImgUrl}" class="max-h-24 rounded-lg border border-amber-500/40 mb-2" />` : ''}
-                    <div>${htmlContent}</div>
-                `;
+                msgDiv.className = 'bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3 text-xs text-slate-100 ml-6 select-text';
+                msgDiv.innerHTML = `<div class="font-bold text-amber-400 mb-1">Вы:</div>${previewImgUrl ? `<img src="${previewImgUrl}" class="max-h-20 rounded-lg border border-amber-500/40 mb-1.5" />` : ''}<div>${htmlContent}</div>`;
             } else {
-                msgDiv.className = 'bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 text-xs text-slate-200 leading-relaxed mr-2 select-text';
-                msgDiv.innerHTML = `
-                    <div class="font-bold text-cyan-400 mb-1.5 flex items-center gap-1.5">
-                        <span>⚡ AutoElectro AI:</span>
-                    </div>
-                    <div class="space-y-1">${htmlContent}</div>
-                `;
+                msgDiv.className = 'bg-slate-800/80 border border-slate-700 rounded-2xl p-3 text-xs text-slate-200 leading-relaxed mr-2 select-text';
+                msgDiv.innerHTML = `<div class="font-bold text-cyan-400 mb-1">⚡ AutoElectro AI:</div><div>${htmlContent}</div>`;
             }
             chatMessages.appendChild(msgDiv);
             chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -808,29 +575,17 @@
 
         askForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!verifyClientEnvironment()) return;
-
-            const question = userQuestionInput.value.trim().slice(0, 800); // Ограничение длины запроса
+            const question = userQuestionInput.value.trim().slice(0, 800);
             if (!question) return;
 
             if (!fullImageBase64) {
-                showToast('Сначала загрузите электросхему или откройте демо-схему!');
+                showToast('Сначала загрузите фото или нажмите «Демо-схема»!');
                 return;
             }
 
-            // 1. Проверка суточного лимита (Rate Limit)
-            const quotaState = getDailyUsageState();
-            if (quotaState.count >= SECURITY_CONFIG.DAILY_LIMIT) {
-                showToast(`Достигнут суточный лимит (${SECURITY_CONFIG.DAILY_LIMIT} запросов). Возвращайтесь завтра!`);
-                return;
-            }
-
-            // 2. Проверка анти-спам задержки (Cooldown)
             const now = Date.now();
-            const secondsPassed = (now - lastRequestTimestamp) / 1000;
-            if (secondsPassed < SECURITY_CONFIG.COOLDOWN_SECONDS) {
-                const waitSec = Math.ceil(SECURITY_CONFIG.COOLDOWN_SECONDS - secondsPassed);
-                showToast(`Защита от спама: подождите ${waitSec} сек. перед следующим запросом.`);
+            if ((now - lastRequestTimestamp) / 1000 < SECURITY_CONFIG.COOLDOWN_SECONDS) {
+                showToast('Подождите пару секунд перед следующим запросом.');
                 return;
             }
 
@@ -843,93 +598,55 @@
             userQuestionInput.value = '';
             btnSubmit.disabled = true;
 
-            const loadingBubble = appendMessage(
-                'ai',
-                '<span class="text-slate-400 animate-pulse">Анализирую схему, цепи питания и проверяю распиновку...</span>'
-            );
+            const loadingBubble = appendMessage('ai', '<span class="text-slate-400 animate-pulse">Анализирую схему и проверяю распиновку...</span>');
 
             try {
-                const systemInstruction = `Ты — ведущий мастер-автоэлектрик и диагност с 20-летним стажем.
-Твоя задача — анализировать электросхемы автомобилей, распиновки разъёмов, блоки предохранителей и фотографии проводки.
-Правила ответа:
-1. Если пользователем переданы ДВА изображения: первое — это общая электросхема/фото целиком (для понимания контекста цепей), второе — крупно выделенный пользователем фрагмент (именно по нему задан вопрос). Сосредоточься на выделенном элементе, используя общую схему для отслеживания, куда идут провода.
-2. Отвечай чётко, структурированно и практично:
-   - **Назначение элемента / цепи**
-   - **Распиновка / контакты** (где +12В постоянный/зажигание, где масса, где управляющий сигнал или CAN/LIN)
-   - **Как проверить мультиметром / контролькой** (какое напряжение или сопротивление должно быть в норме, куда ставить щупы)
-   - **Меры предосторожности** (чтобы не спалить ЭБУ или подушки безопасности SRS).
-3. Пиши на русском языке, без воды.`;
-
-                const userPromptText = `${carInfo ? `Автомобиль: ${carInfo}.\n` : ''}Вопрос автоэлектрика: ${question}${hasCrop ? '\n(Я выделил интересующий узел на втором прикреплённом изображении).' : ''}`;
+                const systemInstruction = `Ты — ведущий мастер-автоэлектрик и диагност. Анализируй электросхемы и разъёмы. Отвечай структурированно на русском языке: назначение, распиновка (+12V, масса, сигнал), как прозвонить мультиметром и меры безопасности.`;
+                const userPromptText = `${carInfo ? `Авто: ${carInfo}.\n` : ''}Вопрос: ${question}${hasCrop ? '\n(Интересующий узел выделен на втором изображении).' : ''}`;
 
                 const parts = [
                     { text: userPromptText },
-                    {
-                        inlineData: {
-                            mimeType: 'image/jpeg',
-                            data: fullImageBase64
-                        }
-                    }
+                    { inlineData: { mimeType: 'image/jpeg', data: fullImageBase64 } }
                 ];
-
-                // Если пользователь выделил область рамкой — передаём её вторым изображением в высоком качестве
                 if (hasCrop) {
-                    parts.push({
-                        inlineData: {
-                            mimeType: 'image/png',
-                            data: croppedImageBase64
-                        }
-                    });
+                    parts.push({ inlineData: { mimeType: 'image/png', data: croppedImageBase64 } });
                 }
 
-                const payload = {
+                const result = await callGeminiWithRetry({
                     contents: [{ role: 'user', parts }],
-                    systemInstruction: {
-                        parts: [{ text: systemInstruction }]
-                    }
-                };
+                    systemInstruction: { parts: [{ text: systemInstruction }] }
+                });
 
-                const result = await callGeminiWithRetry(payload);
                 const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-
                 if (replyText) {
-                    incrementDailyUsage();
                     lastAiAnswerText = replyText;
-                    triggerHaptic('success');
-                    if (tg && tg.initData) {
-                        btnSendToTg.classList.remove('hidden');
-                    }
-                    loadingBubble.innerHTML = `
-                        <div class="font-bold text-cyan-400 mb-1.5">⚡ AutoElectro AI:</div>
-                        <div class="leading-relaxed">${formatAiResponse(replyText)}</div>
-                    `;
+                    if (tg && tg.initData) btnSendToTg.classList.remove('hidden');
+                    loadingBubble.innerHTML = `<div class="font-bold text-cyan-400 mb-1">⚡ AutoElectro AI:</div><div>${formatAiResponse(replyText)}</div>`;
                 } else {
-                    loadingBubble.innerHTML = `<span class="text-rose-400">Не удалось распознать схему. Попробуйте выделить область крупнее или уточнить вопрос.</span>`;
+                    loadingBubble.innerHTML = `<span class="text-rose-400">Не удалось распознать схему. Попробуйте уточнить вопрос.</span>`;
                 }
             } catch (error) {
-                loadingBubble.innerHTML = `<span class="text-rose-400">Ошибка соединения с нейросетью. Проверьте подключение и попробуйте снова.</span>`;
+                if (error.message === 'INVALID_KEY') {
+                    apiKeyBox.classList.remove('hidden');
+                    loadingBubble.innerHTML = `<span class="text-amber-400">Для работы на GitHub вставьте свой бесплатный API-ключ Gemini в поле 🔑 API выше.</span>`;
+                } else {
+                    loadingBubble.innerHTML = `<span class="text-rose-400">Ошибка соединения. Проверьте интернет или API-ключ.</span>`;
+                }
             } finally {
                 btnSubmit.disabled = false;
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
         });
 
-        // Отправка готового отчёта обратно в чат Telegram-бота
         btnSendToTg.addEventListener('click', () => {
             if (!lastAiAnswerText) return;
-            triggerHaptic('light');
             const payload = JSON.stringify({
                 action: 'diagnostic_report',
                 car: carContextInput.value.trim() || 'Не указан',
-                report: lastAiAnswerText.slice(0, 3800) // Лимит sendData в Telegram — 4096 байт
+                report: lastAiAnswerText.slice(0, 3800)
             });
-
-            if (tg && tg.sendData) {
-                tg.sendData(payload);
-            } else {
-                showToast('Откройте приложение внутри Telegram-бота, чтобы отправить отчёт в чат.');
-            }
+            if (tg && tg.sendData) tg.sendData(payload);
         });
     </script>
 </body>
-</html></html>
+</html>
