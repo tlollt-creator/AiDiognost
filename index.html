@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AutoElectro AI — Telegram Mini App</title>
+    <!-- Telegram WebApp SDK для интеграции с ботом -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем шрифты Inter и JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050811;
+            color: #f1f5f9;
+            background-image: radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.06), transparent 35%),
+                              radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.06), transparent 35%);
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Сетка инженерного чертежа с двойным шагом (миллиметровка) */
+        .blueprint-grid {
+            background-color: #080d1a;
+            background-image: 
+                linear-gradient(to right, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+                linear-gradient(to right, rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+            background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+        }
+        /* Стилизация скроллбара */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        /* Анимация пульсации индикатора */
+        @keyframes pulse-amber {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.92); }
+        }
+        .animate-pulse-amber {
+            animation: pulse-amber 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        /* Неоновое свечение активных элементов */
+        .glow-amber {
+            box-shadow: 0 0 24px -4px rgba(245, 158, 11, 0.35);
+        }
+        .glass-panel {
+            background: rgba(13, 19, 34, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        /* Защита интерфейса от случайного выделения текста (кроме сообщений чата) */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-amber-500/30 selection:text-amber-200 no-select">
+
+    <!-- ===================================================================== -->
+    <!-- ЭКРАН ЗАЩИТЫ ДОСТУПА (TELEGRAM AUTH GUARD)                            -->
+    <!-- ===================================================================== -->
+    <div id="security-lock-screen" class="hidden fixed inset-0 z-50 bg-[#050811]/95 backdrop-blur-xl flex items-center justify-center p-6 text-center">
+        <div class="max-w-md w-full glass-panel border border-rose-500/30 rounded-3xl p-8 shadow-2xl">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+            </div>
+            <h2 class="text-lg font-extrabold text-white mb-2">Доступ ограничен системой защиты</h2>
+            <p class="text-xs text-slate-400 leading-relaxed mb-6">
+                Это приложение защищено от прямого запуска в браузере и несанкционированного парсинга. Пожалуйста, откройте <strong class="text-slate-200">AutoElectro AI</strong> через официального Telegram-бота.
+            </p>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono-tech text-slate-400">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                <span>ERR_INVALID_TG_INIT_DATA</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ ИНСТРУМЕНТОВ (DIAGNOSTIC HUD HEADER)                   -->
+    <!-- ===================================================================== -->
+    <header class="glass-panel border-b border-slate-800/90 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+        <div class="flex items-center gap-3.5">
+            <!-- Логотип с градиентом и обводкой -->
+            <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/25 to-orange-600/10 border border-amber-400/40 flex items-center justify-center text-amber-400 shadow-inner">
+                <svg class="w-5 h-5 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950"></span>
+            </div>
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <h1 class="font-extrabold text-base sm:text-lg text-white tracking-tight">
+                        AutoElectro <span class="bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">AI</span>
+                    </h1>
+                    <span class="text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/30 tracking-wider">
+                        TG MINI APP
+                    </span>
+                    <span id="security-badge" title="Активна защита сессии и анти-спам фильтр" class="text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                        <span>🛡️ PROTECTED</span>
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400 hidden sm:block">Визуальный анализ электросхем, распиновок ЭБУ и монтажных блоков</p>
+            </div>
+        </div>
+
+        <!-- Правая группа кнопок -->
+        <div class="flex items-center gap-2">
+            <!-- Счётчик оставшихся запросов за сутки (Rate Limit) -->
+            <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-mono-tech text-slate-400">
+                <span>Квота:</span>
+                <span id="quota-counter" class="text-amber-400 font-bold">25/25</span>
+            </div>
+
+            <!-- Кнопка отправки результата обратно в чат Telegram-бота (появляется после анализа) -->
+            <button id="btn-send-to-tg" class="hidden px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-semibold transition-all flex items-center gap-1.5">
+                <span>✈️ В чат бота</span>
+            </button>
+
+            <button id="btn-load-demo" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/80 hover:border-cyan-500/40 text-xs font-medium transition-all flex items-center gap-2 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span>Демо-схема</span>
+            </button>
+
+            <label for="file-input" class="cursor-pointer px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-2 glow-amber active:scale-[0.98]">
+                <svg class="w-4 h-4 stroke-[2.2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+                <span>Фото / Схема</span>
+            </label>
+            <input type="file" id="file-input" accept="image/*" class="hidden">
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT ЛОГИКА: TELEGRAM SDK + CANVAS + GEMINI MULTIMODAL API      -->
+    <!-- ===================================================================== -->
+    <script>
+        // =====================================================================
+        // ИНИЦИАЛИЗАЦИЯ TELEGRAM MINI APP SDK И МОДУЛЯ БЕЗОПАСНОСТИ
+        // =====================================================================
+        const SECURITY_CONFIG = {
+            STRICT_TELEGRAM_ONLY: false, // Поставьте true перед публикацией, чтобы открывалось ТОЛЬКО внутри Telegram
+            MAX_FILE_SIZE_MB: 12,        // Максимальный вес загружаемого фото/схемы
+            COOLDOWN_SECONDS: 4,         // Защита от спама: пауза между запросами к нейросети
+            DAILY_LIMIT: 25              // Суточный лимит запросов на одного пользователя
+        };
+
+        const tg = window.Telegram?.WebApp;
+        let lastAiAnswerText = '';
+        let lastRequestTimestamp = 0;
+
+        // Проверка подлинности среды запуска (Telegram Auth Guard)
+        function verifyClientEnvironment() {
+            const isTelegramClient = Boolean(tg && tg.initData && tg.initData.length > 0);
+            const isPreviewSandbox = window.location.protocol === 'blob:' || window.location.protocol === 'file:' || window.location.hostname === 'localhost';
+
+            if (SECURITY_CONFIG.STRICT_TELEGRAM_ONLY && !isTelegramClient && !isPreviewSandbox) {
+                document.getElementById('security-lock-screen').classList.remove('hidden');
+                return false;
+            }
+            return true;
+        }
+
+        // Контроль суточного лимита запросов (защита от скликивания API)
+        function getDailyUsageState() {
+            const today = new Date().toISOString().slice(0, 10);
+            try {
+                const raw = localStorage.getItem('ae_sec_quota');
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && parsed.date === today) {
+                    return parsed;
+                }
+            } catch (e) {}
+            return { date: today, count: 0 };
+        }
+
+        function incrementDailyUsage() {
+            const state = getDailyUsageState();
+            state.count += 1;
+            try {
+                localStorage.setItem('ae_sec_quota', JSON.stringify(state));
+            } catch (e) {}
+            updateQuotaUI();
+        }
+
+        function updateQuotaUI() {
+            const state = getDailyUsageState();
+            const remaining = Math.max(0, SECURITY_CONFIG.DAILY_LIMIT - state.count);
+            const counterEl = document.getElementById('quota-counter');
+            if (counterEl) {
+                counterEl.textContent = `${remaining}/${SECURITY_CONFIG.DAILY_LIMIT}`;
+                counterEl.className = remaining <= 3 ? 'text-rose-400 font-bold' : 'text-amber-400 font-bold';
+            }
+        }
+
+        // Защита от случайного открытия DevTools / копирования разметки
+        document.addEventListener('contextmenu', (e) => {
+            if (!e.target.closest('#chat-messages') && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+            }
+        });
+
+        verifyClientEnvironment();
+        updateQuotaUI();
+
+        if (tg) {
+            tg.ready();
+            tg.expand(); // Разворачиваем Mini App на всю высоту экрана в Telegram
+            if (tg.setHeaderColor) tg.setHeaderColor('#050811');
+            if (tg.setBackgroundColor) tg.setBackgroundColor('#050811');
+        }
+
+        function triggerHaptic(type = 'light') {
+            try {
+                if (tg?.HapticFeedback) {
+                    if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+                    else tg.HapticFeedback.impactOccurred(type);
+                }
+            } catch (e) {}
+        }
+
+        const fileInput = document.getElementById('file-input');
+        const emptyState = document.getElementById('empty-state');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+        const sourceImage = document.getElementById('source-image');
+        const selectionCanvas = document.getElementById('selection-canvas');
+        const ctx = selectionCanvas.getContext('2d');
+
+        const croppedPreview = document.getElementById('cropped-preview');
+        const croppedPlaceholder = document.getElementById('cropped-placeholder');
+        const cropDimensions = document.getElementById('crop-dimensions');
+        const btnClearSelection = document.getElementById('btn-clear-selection');
+        const btnSendToTg = document.getElementById('btn-send-to-tg');
+        const canvasHint = document.getElementById('canvas-hint');
+
+        const askForm = document.getElementById('ask-form');
+        const userQuestionInput = document.getElementById('user-question');
+        const carContextInput = document.getElementById('car-context');
+        const chatMessages = document.getElementById('chat-messages');
+        const btnSubmit = document.getElementById('btn-submit');
+
+        // Состояние выделения рамкой
+        let isDrawing = false;
+        let startX = 0;
+        let startY = 0;
+        let currentRect = null; // { x, y, w, h } в координатах canvas
+        let fullImageBase64 = null;
+        let croppedImageBase64 = null;
+
+        /**
+         * Показывает аккуратное всплывающее сообщение вместо alert()
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        /**
+         * Подставляет готовый вопрос в строку ввода
+         */
+        function setQuickPrompt(text) {
+            userQuestionInput.value = text;
+            userQuestionInput.focus();
+        }
+
+        /**
+         * Загружает изображение (из файла, буфера обмена или демо-схемы) на холст
+         */
+        function loadImageToWorkspace(dataUrl) {
+            // Проверка формата Data URL (защита от подмены MIME-типа)
+            if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+                showToast('Ошибка безопасности: недопустимый формат изображения.');
+                return;
+            }
+
+            sourceImage.onload = () => {
+                emptyState.classList.add('hidden');
+                canvasWrapper.classList.remove('hidden');
+
+                // Синхронизируем внутреннее разрешение canvas с отображаемым размером картинки
+                syncCanvasSize();
+                clearSelection();
+
+                // Сохраняем полную картинку в base64 (без префикса data:image/...)
+                fullImageBase64 = getFullImageBase64();
+                canvasHint.textContent = 'Зажмите левую кнопку мыши (или палец) и обведите нужный элемент на схеме';
+                showToast('Схема загружена! Выделите нужный участок рамкой.');
+            };
+            sourceImage.src = dataUrl;
+        }
+
+        /**
+         * Синхронизирует размеры canvas с размерами картинки на экране
+         */
+        function syncCanvasSize() {
+            const rect = sourceImage.getBoundingClientRect();
+            selectionCanvas.width = rect.width;
+            selectionCanvas.height = rect.height;
+            drawSelectionOverlay();
+        }
+
+        window.addEventListener('resize', () => {
+            if (!canvasWrapper.classList.contains('hidden')) {
+                syncCanvasSize();
+            }
+        });
+
+        /**
+         * Конвертирует исходное изображение в чистый base64 (JPEG)
+         */
+        function getFullImageBase64() {
+            const tempCanvas = document.createElement('canvas');
+            const maxDim = 1600; // Оптимизируем размер для быстрой отправки в API
+            let w = sourceImage.naturalWidth;
+            let h = sourceImage.naturalHeight;
+
+            if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                    h = Math.round((h * maxDim) / w);
+                    w = maxDim;
+                } else {
+                    w = Math.round((w * maxDim) / h);
+                    h = maxDim;
+                }
+            }
+
+            tempCanvas.width = w;
+            tempCanvas.height = h;
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.drawImage(sourceImage, 0, 0, w, h);
+            return tempCanvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+        }
+
+        /**
+         * Отрисовывает затемнение вокруг выделенной области и яркую рамку (как в Ножницах)
+         */
+        function drawSelectionOverlay() {
+            ctx.clearRect(0, 0, selectionCanvas.width, selectionCanvas.height);
+            if (!currentRect || currentRect.w < 5 || currentRect.h < 5) return;
+
+            // Затемняем остальную часть схемы для фокуса
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+            ctx.fillRect(0, 0, selectionCanvas.width, selectionCanvas.height);
+
+            // Вырезаем «светлое окно» внутри выделения
+            ctx.clearRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
+
+            // Рисуем янтарную пунктирную рамку
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 4]);
+            ctx.strokeRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
+            ctx.setLineDash([]);
+
+            // Угловые маркеры для красоты
+            ctx.fillStyle = '#fbbf24';
+            const cornerSize = 6;
+            ctx.fillRect(currentRect.x - 3, currentRect.y - 3, cornerSize, cornerSize);
+            ctx.fillRect(currentRect.x + currentRect.w - 3, currentRect.y - 3, cornerSize, cornerSize);
+            ctx.fillRect(currentRect.x - 3, currentRect.y + currentRect.h - 3, cornerSize, cornerSize);
+            ctx.fillRect(currentRect.x + currentRect.w - 3, currentRect.y + currentRect.h - 3, cornerSize, cornerSize);
+        }
+
+        /**
+         * Вырезает выделенный фрагмент в высоком разрешении из оригинального изображения
+         */
+        function cropSelectedArea() {
+            if (!currentRect || currentRect.w < 10 || currentRect.h < 10) {
+                clearSelection();
+                return;
+            }
+
+            // Вычисляем коэффициент масштабирования между экраном и реальным разрешением картинки
+            const scaleX = sourceImage.naturalWidth / selectionCanvas.width;
+            const scaleY = sourceImage.naturalHeight / selectionCanvas.height;
+
+            const realX = Math.round(currentRect.x * scaleX);
+            const realY = Math.round(currentRect.y * scaleY);
+            const realW = Math.round(currentRect.w * scaleX);
+            const realH = Math.round(currentRect.h * scaleY);
+
+            const cropCanvas = document.createElement('canvas');
+            cropCanvas.width = realW;
+            cropCanvas.height = realH;
+            const cropCtx = cropCanvas.getContext('2d');
+
+            cropCtx.drawImage(
+                sourceImage,
+                realX, realY, realW, realH,
+                0, 0, realW, realH
+            );
+
+            const dataUrl = cropCanvas.toDataURL('image/png');
+            croppedImageBase64 = dataUrl.split(',')[1];
+
+            // Показываем превью в правой панели
+            croppedPreview.src = dataUrl;
+            croppedPreview.classList.remove('hidden');
+            croppedPlaceholder.classList.add('hidden');
+            cropDimensions.textContent = `${realW} × ${realH} px`;
+            btnClearSelection.classList.remove('hidden');
+        }
+
+        /**
+         * Сбрасывает выделенную область
+         */
+        function clearSelection() {
+            currentRect = null;
+            croppedImageBase64 = null;
+            ctx.clearRect(0, 0, selectionCanvas.width, selectionCanvas.height);
+            croppedPreview.classList.add('hidden');
+            croppedPlaceholder.classList.remove('hidden');
+            cropDimensions.textContent = 'Весь экран';
+            btnClearSelection.classList.add('hidden');
+        }
+
+        btnClearSelection.addEventListener('click', clearSelection);
+
+        // =====================================================================
+        // ОБРАБОТЧИКИ МЫШИ И СЕНСОРНОГО ЭКРАНА ДЛЯ ВЫДЕЛЕНИЯ ОБЛАСТИ
+        // =====================================================================
+        function getPointerPos(e) {
+            const rect = selectionCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: Math.max(0, Math.min(clientX - rect.left, selectionCanvas.width)),
+                y: Math.max(0, Math.min(clientY - rect.top, selectionCanvas.height))
+            };
+        }
+
+        function handleStart(e) {
+            isDrawing = true;
+            const pos = getPointerPos(e);
+            startX = pos.x;
+            startY = pos.y;
+            currentRect = { x: startX, y: startY, w: 0, h: 0 };
+        }
+
+        function handleMove(e) {
+            if (!isDrawing) return;
+            const pos = getPointerPos(e);
+            currentRect = {
+                x: Math.min(startX, pos.x),
+                y: Math.min(startY, pos.y),
+                w: Math.abs(pos.x - startX),
+                h: Math.abs(pos.y - startY)
+            };
+            drawSelectionOverlay();
+        }
+
+        function handleEnd() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            cropSelectedArea();
+            if (croppedImageBase64) {
+                triggerHaptic('medium');
+            }
+        }
+
+        /**
+         * Форматирует Markdown-ответ нейросети в аккуратный HTML
+         */
+        function formatAiResponse(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+                .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-950 text-amber-300 font-mono-tech text-[11px]">$1</code>')
+                .replace(/\n/g, '<br>');
+        }
+
+        /**
+         * Добавляет сообщение в чат
+         */
+        function appendMessage(role, htmlContent, previewImgUrl = null) {
+            const msgDiv = document.createElement('div');
+            if (role === 'user') {
+                msgDiv.className = 'bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 text-xs text-slate-100 ml-6 select-text';
+                msgDiv.innerHTML = `
+                    <div class="font-bold text-amber-400 mb-1">Вы:</div>
+                    ${previewImgUrl ? `<img src="${previewImgUrl}" class="max-h-24 rounded-lg border border-amber-500/40 mb-2" />` : ''}
+                    <div>${htmlContent}</div>
+                `;
+            } else {
+                msgDiv.className = 'bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 text-xs text-slate-200 leading-relaxed mr-2 select-text';
+                msgDiv.innerHTML = `
+                    <div class="font-bold text-cyan-400 mb-1.5 flex items-center gap-1.5">
+                        <span>⚡ AutoElectro AI:</span>
+                    </div>
+                    <div class="space-y-1">${htmlContent}</div>
+                `;
+            }
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return msgDiv;
+        }
+
+        askForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!verifyClientEnvironment()) return;
+
+            const question = userQuestionInput.value.trim().slice(0, 800); // Ограничение длины запроса
+            if (!question) return;
+
+            if (!fullImageBase64) {
+                showToast('Сначала загрузите электросхему или откройте демо-схему!');
+                return;
+            }
+
+            // 1. Проверка суточного лимита (Rate Limit)
+            const quotaState = getDailyUsageState();
+            if (quotaState.count >= SECURITY_CONFIG.DAILY_LIMIT) {
+                showToast(`Достигнут суточный лимит (${SECURITY_CONFIG.DAILY_LIMIT} запросов). Возвращайтесь завтра!`);
+                return;
+            }
+
+            // 2. Проверка анти-спам задержки (Cooldown)
+            const now = Date.now();
+            const secondsPassed = (now - lastRequestTimestamp) / 1000;
+            if (secondsPassed < SECURITY_CONFIG.COOLDOWN_SECONDS) {
+                const waitSec = Math.ceil(SECURITY_CONFIG.COOLDOWN_SECONDS - secondsPassed);
+                showToast(`Защита от спама: подождите ${waitSec} сек. перед следующим запросом.`);
+                return;
+            }
+
+            const carInfo = carContextInput.value.trim().slice(0, 120);
+            const hasCrop = Boolean(croppedImageBase64);
+            const previewUrl = hasCrop ? croppedPreview.src : null;
+
+            lastRequestTimestamp = now;
+            appendMessage('user', formatAiResponse(question), previewUrl);
+            userQuestionInput.value = '';
+            btnSubmit.disabled = true;
+
+            const loadingBubble = appendMessage(
+                'ai',
+                '<span class="text-slate-400 animate-pulse">Анализирую схему, цепи питания и проверяю распиновку...</span>'
+            );
+
+            try {
+                const systemInstruction = `Ты — ведущий мастер-автоэлектрик и диагност с 20-летним стажем.
+Твоя задача — анализировать электросхемы автомобилей, распиновки разъёмов, блоки предохранителей и фотографии проводки.
+Правила ответа:
+1. Если пользователем переданы ДВА изображения: первое — это общая электросхема/фото целиком (для понимания контекста цепей), второе — крупно выделенный пользователем фрагмент (именно по нему задан вопрос). Сосредоточься на выделенном элементе, используя общую схему для отслеживания, куда идут провода.
+2. Отвечай чётко, структурированно и практично:
+   - **Назначение элемента / цепи**
+   - **Распиновка / контакты** (где +12В постоянный/зажигание, где масса, где управляющий сигнал или CAN/LIN)
+   - **Как проверить мультиметром / контролькой** (какое напряжение или сопротивление должно быть в норме, куда ставить щупы)
+   - **Меры предосторожности** (чтобы не спалить ЭБУ или подушки безопасности SRS).
+3. Пиши на русском языке, без воды.`;
+
+                const userPromptText = `${carInfo ? `Автомобиль: ${carInfo}.\n` : ''}Вопрос автоэлектрика: ${question}${hasCrop ? '\n(Я выделил интересующий узел на втором прикреплённом изображении).' : ''}`;
+
+                const parts = [
+                    { text: userPromptText },
+                    {
+                        inlineData: {
+                            mimeType: 'image/jpeg',
+                            data: fullImageBase64
+                        }
+                    }
+                ];
+
+                // Если пользователь выделил область рамкой — передаём её вторым изображением в высоком качестве
+                if (hasCrop) {
+                    parts.push({
+                        inlineData: {
+                            mimeType: 'image/png',
+                            data: croppedImageBase64
+                        }
+                    });
+                }
+
+                const payload = {
+                    contents: [{ role: 'user', parts }],
+                    systemInstruction: {
+                        parts: [{ text: systemInstruction }]
+                    }
+                };
+
+                const result = await callGeminiWithRetry(payload);
+                const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (replyText) {
+                    incrementDailyUsage();
+                    lastAiAnswerText = replyText;
+                    triggerHaptic('success');
+                    if (tg && tg.initData) {
+                        btnSendToTg.classList.remove('hidden');
+                    }
+                    loadingBubble.innerHTML = `
+                        <div class="font-bold text-cyan-400 mb-1.5">⚡ AutoElectro AI:</div>
+                        <div class="leading-relaxed">${formatAiResponse(replyText)}</div>
+                    `;
+                } else {
+                    loadingBubble.innerHTML = `<span class="text-rose-400">Не удалось распознать схему. Попробуйте выделить область крупнее или уточнить вопрос.</span>`;
+                }
+            } catch (error) {
+                loadingBubble.innerHTML = `<span class="text-rose-400">Ошибка соединения с нейросетью. Проверьте подключение и попробуйте снова.</span>`;
+            } finally {
+                btnSubmit.disabled = false;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        });
+
+        // Отправка готового отчёта обратно в чат Telegram-бота
+        btnSendToTg.addEventListener('click', () => {
+            if (!lastAiAnswerText) return;
+            triggerHaptic('light');
+            const payload = JSON.stringify({
+                action: 'diagnostic_report',
+                car: carContextInput.value.trim() || 'Не указан',
+                report: lastAiAnswerText.slice(0, 3800) // Лимит sendData в Telegram — 4096 байт
+            });
+
+            if (tg && tg.sendData) {
+                tg.sendData(payload);
+            } else {
+                showToast('Откройте приложение внутри Telegram-бота, чтобы отправить отчёт в чат.');
+            }
+        });
+    </script>
+</body>
+</html>
