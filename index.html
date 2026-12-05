@@ -150,6 +150,130 @@
     </header>
 
     <!-- ===================================================================== -->
+    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ (ХОЛСТ + ПАНЕЛЬ ИНСПЕКТОРА И ЧАТА)           -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- ЛЕВАЯ ПАНЕЛЬ: ИНТЕРАКТИВНЫЙ ХОЛСТ С ИНСТРУМЕНТОМ ВЫДЕЛЕНИЯ -->
+        <section class="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800/90 min-h-[340px] lg:min-h-[calc(100vh-65px)] relative">
+            <!-- Подсказка над холстом -->
+            <div class="px-4 py-2 bg-slate-900/70 border-b border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse-amber"></span>
+                    <span id="canvas-hint">Загрузите фото разъёма, схему или откройте демо-схему</span>
+                </div>
+                <span class="font-mono-tech text-slate-500 hidden sm:inline">SNIP-TOOL v2.4</span>
+            </div>
+
+            <!-- Зона отображения схемы / пустое состояние -->
+            <div id="drop-zone" class="flex-1 blueprint-grid flex items-center justify-center p-4 relative overflow-auto">
+                <!-- Пустой экран до загрузки -->
+                <div id="empty-state" class="max-w-sm w-full glass-panel border border-dashed border-slate-700/90 rounded-3xl p-6 text-center shadow-2xl">
+                    <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-sm font-bold text-white mb-1.5">Загрузите электросхему или фото</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Сфотографируйте блок предохранителей, разъём ЭБУ или загрузите схему — затем обведите нужный элемент пальцем или мышкой.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <label for="file-input" class="cursor-pointer px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+                            Выбрать файл
+                        </label>
+                        <button type="button" onclick="loadDemoSchematic()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-semibold text-xs transition">
+                            Открыть демо-схему
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Контейнер с картинкой и прозрачным Canvas для рамки выделения -->
+                <div id="canvas-wrapper" class="hidden relative inline-block max-w-full shadow-2xl rounded-xl overflow-hidden border border-slate-700/80">
+                    <img id="source-image" alt="Электросхема" class="block max-h-[58vh] lg:max-h-[75vh] w-auto max-w-full select-none pointer-events-none" />
+                    <canvas id="selection-canvas" class="absolute inset-0 w-full h-full cursor-crosshair touch-none"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ: ИНСПЕКТОР ВЫДЕЛЕННОГО УЗЛА И ДИАГНОСТИЧЕСКИЙ ЧАТ -->
+        <aside class="w-full lg:w-[420px] xl:w-[460px] glass-panel flex flex-col lg:h-[calc(100vh-65px)]">
+            
+            <!-- Карточка выделенного элемента («Ножницы») + API-ключ -->
+            <div class="p-3.5 border-b border-slate-800/90 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-mono-tech uppercase tracking-wider text-slate-400 font-bold">Выделенный узел</span>
+                    <div class="flex items-center gap-2">
+                        <span id="crop-dimensions" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-cyan-400">Весь экран</span>
+                        <button id="btn-clear-selection" type="button" class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-medium">Сбросить</button>
+                    </div>
+                </div>
+
+                <!-- Превью вырезанной области -->
+                <div class="h-20 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-center overflow-hidden p-1.5">
+                    <img id="cropped-preview" alt="Фрагмент" class="hidden max-h-full max-w-full object-contain rounded-lg" />
+                    <span id="cropped-placeholder" class="text-[11px] text-slate-500 text-center px-3">
+                        Обведите любой контакт, реле или датчик на схеме слева для крупного анализа
+                    </span>
+                </div>
+
+                <!-- Поле марки/модели авто и кнопка настройки API-ключа -->
+                <div class="flex gap-2">
+                    <input id="car-context" type="text" placeholder="Авто (напр. VW Polo 1.6 CFNA)" class="flex-1 bg-slate-900/90 border border-slate-700/80 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none" />
+                    <button type="button" id="btn-toggle-key" title="Указать API-ключ Gemini" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs text-amber-400 font-mono-tech">
+                        🔑 API
+                    </button>
+                </div>
+
+                <!-- Скрытая панель ввода своего API-ключа Google AI Studio (для GitHub Pages) -->
+                <div id="api-key-box" class="hidden bg-slate-900/95 border border-amber-500/30 rounded-xl p-2.5 space-y-1.5">
+                    <div class="text-[11px] text-slate-300 flex justify-between">
+                        <span>Ключ Google Gemini API:</span>
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-amber-400 underline">Получить бесплатно</a>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input id="custom-api-key" type="password" placeholder="AIzaSy..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white font-mono-tech outline-none" />
+                        <button type="button" id="btn-save-key" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">ОК</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Лента сообщений (ответы нейросети) -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 min-h-[180px]">
+                <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-3 text-xs text-slate-300 leading-relaxed">
+                    <span class="font-bold text-amber-400">Готов к диагностике!</span> Загрузите фото разъёма или электросхему, выделите нужный элемент рамкой и выберите вопрос ниже.
+                </div>
+            </div>
+
+            <!-- Быстрые кнопки + Форма вопроса -->
+            <div class="p-3 border-t border-slate-800/90 bg-slate-950/60 space-y-2">
+                <div class="flex gap-1.5 overflow-x-auto pb-1">
+                    <button type="button" onclick="setQuickPrompt('Дай полную распиновку этого разъёма/элемента: где плюс, масса и сигнал?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300 border border-slate-700">
+                        🔌 Распиновка
+                    </button>
+                    <button type="button" onclick="setQuickPrompt('Как пошагово прозвонить этот узел мультиметром и какие должны быть значения?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-amber-300 border border-slate-700">
+                        📟 Как прозвонить
+                    </button>
+                    <button type="button" onclick="setQuickPrompt('Какие типовые неисправности (обрыв, КЗ, окисление) бывают в этой цепи?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300 border border-slate-700">
+                        🛠️ Поиск КЗ / обрыва
+                    </button>
+                </div>
+
+                <form id="ask-form" class="flex gap-2">
+                    <input id="user-question" type="text" placeholder="Спросите про выделенный узел..." class="flex-1 bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+                    <button id="btn-submit" type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs transition disabled:opacity-50">
+                        Анализ
+                    </button>
+                </form>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-amber-500/40 text-xs text-white shadow-2xl"></div>
+
+    <!-- ===================================================================== -->
     <!-- JAVASCRIPT ЛОГИКА: TELEGRAM SDK + CANVAS + GEMINI MULTIMODAL API      -->
     <!-- ===================================================================== -->
     <script>
@@ -478,6 +602,171 @@
             }
         }
 
+        // Привязываем события мыши и тачскрина к холсту выделения
+        selectionCanvas.addEventListener('mousedown', handleStart);
+        selectionCanvas.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleEnd);
+
+        selectionCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); handleStart(e); }, { passive: false });
+        selectionCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); handleMove(e); }, { passive: false });
+        window.addEventListener('touchend', handleEnd);
+
+        // Загрузка файла с устройства или камеры телефона
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (file.size > SECURITY_CONFIG.MAX_FILE_SIZE_MB * 1024 * 1024) {
+                showToast(`Файл слишком большой (макс. ${SECURITY_CONFIG.MAX_FILE_SIZE_MB} МБ).`);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => loadImageToWorkspace(ev.target.result);
+            reader.readAsDataURL(file);
+        });
+
+        // Вставка скриншота по Ctrl+V
+        window.addEventListener('paste', (e) => {
+            const items = e.clipboardData?.items || [];
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    const file = item.getAsFile();
+                    const reader = new FileReader();
+                    reader.onload = (ev) => loadImageToWorkspace(ev.target.result);
+                    reader.readAsDataURL(file);
+                    break;
+                }
+            }
+        });
+
+        // Генератор встроенной демо-электросхемы цепи бензонасоса
+        function loadDemoSchematic() {
+            const c = document.createElement('canvas');
+            c.width = 920;
+            c.height = 560;
+            const g = c.getContext('2d');
+
+            g.fillStyle = '#f8fafc';
+            g.fillRect(0, 0, c.width, c.height);
+
+            // Заголовок схемы
+            g.fillStyle = '#0f172a';
+            g.font = 'bold 20px monospace';
+            g.fillText('СХЕМА ЦЕПИ ТОПЛИВНОГО НАСОСА (FUEL PUMP CIRCUIT)', 30, 42);
+            g.font = '14px monospace';
+            g.fillStyle = '#475569';
+            g.fillText('АКБ +12V (Клемма 30)  --->  Предохранитель F14 (15A)  --->  Реле K20  --->  Бензонасос M1', 30, 68);
+
+            // Шина +12V
+            g.strokeStyle = '#dc2626';
+            g.lineWidth = 4;
+            g.beginPath();
+            g.moveTo(60, 120);
+            g.lineTo(860, 120);
+            g.stroke();
+            g.fillStyle = '#dc2626';
+            g.font = 'bold 15px monospace';
+            g.fillText('+12V (BATT / KL.30)', 65, 110);
+
+            // Предохранитель F14
+            g.strokeStyle = '#0f172a';
+            g.lineWidth = 2.5;
+            g.strokeRect(180, 160, 70, 36);
+            g.fillStyle = '#0f172a';
+            g.fillText('F14 15A', 186, 183);
+            g.beginPath();
+            g.moveTo(215, 120); g.lineTo(215, 160);
+            g.moveTo(215, 196); g.lineTo(215, 250);
+            g.stroke();
+
+            // Блок Реле K20
+            g.strokeStyle = '#1d4ed8';
+            g.lineWidth = 3;
+            g.strokeRect(160, 250, 240, 160);
+            g.fillStyle = '#1d4ed8';
+            g.font = 'bold 16px monospace';
+            g.fillText('РЕЛЕ K20 (FUEL PUMP)', 185, 278);
+            g.font = '14px monospace';
+            g.fillStyle = '#0f172a';
+            g.fillText('Pin 30: Силовой +12V', 180, 310);
+            g.fillText('Pin 87: Выход на насос', 180, 338);
+            g.fillText('Pin 86: +12V Зажигание (KL.15)', 180, 366);
+            g.fillText('Pin 85: Управление ЭБУ (-)', 180, 394);
+
+            // Провод к ЭБУ
+            g.strokeStyle = '#059669';
+            g.beginPath();
+            g.moveTo(400, 388);
+            g.lineTo(580, 388);
+            g.stroke();
+            g.strokeRect(580, 340, 240, 95);
+            g.fillStyle = '#059669';
+            g.font = 'bold 16px monospace';
+            g.fillText('ЭБУ ДВИГАТЕЛЯ (ECU)', 605, 370);
+            g.font = '14px monospace';
+            g.fillStyle = '#0f172a';
+            g.fillText('Разъём B / Pin 42 (GND PWM)', 595, 402);
+
+            // Бензонасос M1
+            g.strokeStyle = '#0f172a';
+            g.beginPath();
+            g.moveTo(280, 410);
+            g.lineTo(280, 470);
+            g.lineTo(580, 470);
+            g.stroke();
+            g.strokeRect(580, 445, 240, 75);
+            g.font = 'bold 16px monospace';
+            g.fillText('БЕНЗОНАСОС M1', 625, 475);
+            g.font = '14px monospace';
+            g.fillText('Pin 1: +12V | Pin 4: Масса G12', 592, 502);
+
+            loadImageToWorkspace(c.toDataURL('image/png'));
+        }
+
+        document.getElementById('btn-load-demo').addEventListener('click', loadDemoSchematic);
+
+        // Управление API-ключом для работы вне песочницы (на GitHub Pages)
+        const apiKeyBox = document.getElementById('api-key-box');
+        const customApiKeyInput = document.getElementById('custom-api-key');
+        try {
+            customApiKeyInput.value = localStorage.getItem('ae_gemini_key') || '';
+        } catch (e) {}
+
+        document.getElementById('btn-toggle-key').addEventListener('click', () => {
+            apiKeyBox.classList.toggle('hidden');
+        });
+        document.getElementById('btn-save-key').addEventListener('click', () => {
+            try {
+                localStorage.setItem('ae_gemini_key', customApiKeyInput.value.trim());
+            } catch (e) {}
+            apiKeyBox.classList.add('hidden');
+            showToast('API-ключ сохранён!');
+        });
+
+        // Вызов Gemini API с экспоненциальной задержкой при повторах
+        async function callGeminiWithRetry(payload) {
+            const savedKey = customApiKeyInput.value.trim();
+            const apiKey = savedKey || "";
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 4; attempt++) {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (response.ok) {
+                    return await response.json();
+                }
+                if (response.status === 400 || response.status === 403) {
+                    throw new Error('INVALID_KEY');
+                }
+                await new Promise((r) => setTimeout(r, delay));
+                delay *= 2;
+            }
+            throw new Error('API_UNAVAILABLE');
+        }
+
         /**
          * Форматирует Markdown-ответ нейросети в аккуратный HTML
          */
@@ -643,4 +932,4 @@
         });
     </script>
 </body>
-</html>
+</html></html>
